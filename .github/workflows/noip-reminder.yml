@@ -2,36 +2,40 @@ name: Nhac gia han No-IP
 
 on:
   schedule:
-    - cron: "0 1 * * *"
+    - cron: "0 1 * * *"      # 08:00 giờ VN mỗi ngày
   workflow_dispatch:
 
-env:
-  LAST_RENEWED: "2026-12-15"
-  RENEW_DAYS: "30"
-  REMIND_BEFORE: "7"
+permissions:
+  contents: write
 
 jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
-      - name: Tinh ngay con lai va gui Telegram
+      - uses: actions/checkout@v4
+
+      - name: Kiem tra han va nhac
         env:
           TOKEN: ${{ secrets.NHAC_HAN_TEN_MIEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RENEW_DAYS: "30"
+          REMIND_BEFORE: "7"
         run: |
-          EXPIRE=$(date -d "$LAST_RENEWED +$RENEW_DAYS days" +%s)
-          TODAY=$(date -d "$(date +%F)" +%s)
-          LEFT=$(( (EXPIRE - TODAY) / 86400 ))
-          EXPIRE_VN=$(date -d "$LAST_RENEWED +$RENEW_DAYS days" +%d/%m/%Y)
-          echo "Con $LEFT ngay"
+          for DOMAIN in $(jq -r 'keys[]' domains.json); do
+            LAST=$(jq -r --arg d "$DOMAIN" '.[$d].renewedAt' domains.json)
+            EXPIRE=$(date -d "$LAST +$RENEW_DAYS days" +%s)
+            TODAY=$(date -d "$(date +%F)" +%s)
+            LEFT=$(( (EXPIRE - TODAY) / 86400 ))
+            EXPIRE_VN=$(date -d "$LAST +$RENEW_DAYS days" +%d/%m/%Y)
+            echo "$DOMAIN: con $LEFT ngay"
 
-          if [ "$LEFT" -le "$REMIND_BEFORE" ]; then
-            if [ "$LEFT" -ge 0 ]; then
-              MSG="⏰ Còn $LEFT ngày nữa là hết hạn tên miền tuannguyencomputer.ddns.net (hạn: $EXPIRE_VN). Cần vào noip.com gia hạn ngay!"
-            else
-              MSG="🚨 Tên miền tuannguyencomputer.ddns.net ĐÃ QUÁ HẠN (hạn: $EXPIRE_VN). Vào noip.com gia hạn gấp!"
+            if [ "$LEFT" -le "$REMIND_BEFORE" ]; then
+              if [ "$LEFT" -ge 0 ]; then
+                MSG="⚠️ Tên miền $DOMAIN còn $LEFT ngày là hết hạn xác nhận (hạn: $EXPIRE_VN). Vào noip.com xác nhận gia hạn, rồi chạy workflow 'Da gia han' trên GitHub."
+              else
+                MSG="🚨 Tên miền $DOMAIN ĐÃ QUÁ HẠN (hạn: $EXPIRE_VN). Vào noip.com gia hạn gấp!"
+              fi
+              curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+                -d chat_id="${CHAT_ID}" --data-urlencode text="$MSG"
             fi
-            curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
-              -d chat_id="${CHAT_ID}" \
-              --data-urlencode text="$MSG"
-          fi
+          done
