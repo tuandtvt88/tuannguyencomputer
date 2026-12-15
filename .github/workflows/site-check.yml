@@ -1,0 +1,23 @@
+name: Kiem tra website
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kiem tra va bao Telegram
+        env:
+          TOKEN: ${{ secrets.CANH_BAO_WEB_BI_SAP }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          CODE=$(curl -s -o /dev/null -w "%{http_code}" -L --max-time 20 http://tuannguyencomputer.ddns.net || echo 000)
+          echo "HTTP $CODE"
+          if [ "$CODE" != "200" ]; then
+            curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+              -d chat_id="${CHAT_ID}" \
+              --data-urlencode text="🚨 Website tuannguyencomputer.ddns.net đang lỗi (HTTP $CODE). Kiểm tra No-IP và GitHub Pages."
+          fi

@@ -314,6 +314,7 @@ function shell(opts) {
     footer() + '\n' + floating() + '\n' + chatWidget() + '\n' +
     '<script src="script/site.js" defer></script>\n' +
     '<script src="script/chat.js" defer></script>\n' +
+    '<script src="script/snow.js" defer></script>\n' +
     '</body>\n' +
     '</html>\n'
   );

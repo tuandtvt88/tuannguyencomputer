@@ -31,10 +31,12 @@ style/
   _rating.scss                Khối chấm sao
   _footer.scss                Footer, nút liên hệ nổi, về đầu trang
   _chat.scss                  Khung chat tư vấn tự động
+  _snow.scss                  Lớp canvas phủ hiệu ứng tuyết rơi
   index.css                   CSS đã biên dịch (đừng sửa tay)
 
 script/site.js                Menu, chấm sao, form, tìm kiếm, về đầu trang
 script/chat.js                Chat tư vấn tự động: nhận diện câu hỏi, trả lời, gợi ý
+script/snow.js                Hiệu ứng tuyết rơi (canvas, nhẹ, tôn trọng giảm chuyển động)
 
 tools/
   shell.js                    Khung trang: head, topbar, header, menu, footer, icon
@@ -64,5 +66,6 @@ Không sửa trực tiếp các file `.html` ở thư mục gốc vì lần buil
 - Menu nằm trong `NAV` và `SERVICES` ở `tools/shell.js`; thêm trang mới thì thêm vào đây rồi build lại.
 - Chấm sao: sao 1 → 5 xếp từ trái sang phải, chọn bằng chuột, cảm ứng hoặc bàn phím (mũi tên trái/phải) đều tô đúng chiều; lựa chọn được ghi nhớ trong `localStorage`.
 - Chat tư vấn: nút nền cam nằm trong cụm nổi góc phải dưới, cùng Zalo và Gọi ngay, hoạt động trên cả 13 trang. Bộ câu trả lời nằm trong mảng `KB` của `script/chat.js` (giá, sửa máy tính/laptop, máy in, nạp mực, camera, giờ làm việc, địa chỉ, bảo hành, đặt lịch…). Chat chạy hoàn toàn phía trình duyệt, không gửi nội dung đi đâu; hội thoại được giữ trong `sessionStorage` khi chuyển trang.
+- Tuyết rơi: `script/snow.js` tự tạo canvas phủ toàn trang, không chặn click/cuộn, tự dừng khi ẩn tab và tự tắt khi hệ điều hành bật “giảm chuyển động”.
 - Tìm kiếm chạy phía trình duyệt, dữ liệu nằm trong mảng `INDEX` của `script/site.js`.
 - Form liên hệ kiểm tra dữ liệu nhập và hiển thị hướng dẫn gọi hotline/Zalo; website tĩnh chưa có máy chủ nhận form. Muốn nhận yêu cầu tự động cần nối Formspree/Google Apps Script hoặc backend riêng.

@@ -1,0 +1,37 @@
+name: Nhac gia han No-IP
+
+on:
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+env:
+  LAST_RENEWED: "2026-12-15"
+  RENEW_DAYS: "30"
+  REMIND_BEFORE: "30"
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tinh ngay con lai va gui Telegram
+        env:
+          TOKEN: ${{ secrets.NHAC_HAN_TEN_MIEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          EXPIRE=$(date -d "$LAST_RENEWED +$RENEW_DAYS days" +%s)
+          TODAY=$(date -d "$(date +%F)" +%s)
+          LEFT=$(( (EXPIRE - TODAY) / 86400 ))
+          EXPIRE_VN=$(date -d "$LAST_RENEWED +$RENEW_DAYS days" +%d/%m/%Y)
+          echo "Con $LEFT ngay"
+
+          if [ "$LEFT" -le "$REMIND_BEFORE" ]; then
+            if [ "$LEFT" -ge 0 ]; then
+              MSG="⏰ Còn $LEFT ngày nữa là hết hạn tên miền tuannguyencomputer.ddns.net (hạn: $EXPIRE_VN). Cần vào noip.com gia hạn ngay!"
+            else
+              MSG="🚨 Tên miền tuannguyencomputer.ddns.net ĐÃ QUÁ HẠN (hạn: $EXPIRE_VN). Vào noip.com gia hạn gấp!"
+            fi
+            curl -s -X POST "https://api.telegram.org/bot${TOKEN}/sendMessage" \
+              -d chat_id="${CHAT_ID}" \
+              --data-urlencode text="$MSG"
+          fi
