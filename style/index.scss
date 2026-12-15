@@ -1,0 +1,11 @@
+// Tuân Nguyễn Computer – stylesheet chính
+// Build: npx sass style/index.scss style/index.css --style=compressed
+
+@import "base";
+@import "header";
+@import "home";
+@import "cards";
+@import "pages";
+@import "rating";
+@import "footer";
+@import "chat";

@@ -1,0 +1,106 @@
+/* ==================================================================
+   Đánh giá khách hàng – chấm sao đúng chiều trái ➜ phải
+   ------------------------------------------------------------------
+   DOM và giao diện đều xếp sao 1 → 5 từ trái sang phải.
+   script/site.js tô màu bằng lớp .is-on cho các sao từ 1 đến sao
+   được chọn, nên chuột, cảm ứng và bàn phím đều đi đúng chiều.
+   ================================================================== */
+.rating-card {
+  max-width: 720px;
+  margin-inline: auto;
+  padding: 38px 32px 32px;
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 22px 55px rgba(3, 28, 52, .32);
+  text-align: center;
+
+  h2 {
+    margin: 10px 0 8px;
+    font-size: clamp(21px, 2vw, 26px);
+  }
+
+  &__sub {
+    max-width: 48ch;
+    margin: 0 auto 6px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+}
+
+.rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+
+  &__stars {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+
+    input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    label {
+      display: block;
+      font-size: 50px;
+      line-height: 1;
+      color: #d3dce7;
+      cursor: pointer;
+      transition: color .15s var(--ease), transform .15s var(--ease);
+
+      span[aria-hidden="true"] {
+        display: block;
+      }
+    }
+
+    /* Tô màu từ sao 1 đến sao được chọn (thêm bởi JS) */
+    label.is-on {
+      color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    /* Bàn phím: viền rõ cho sao đang focus */
+    input:focus-visible + label {
+      outline: 3px solid var(--brand);
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+  }
+
+  &__text {
+    min-height: 22px;
+    font-size: 13.5px;
+    color: var(--muted);
+
+    &.is-active {
+      color: var(--brand-700);
+      font-weight: 700;
+    }
+  }
+}
+
+@media (max-width: 560px) {
+  .rating-card {
+    padding: 28px 18px 24px;
+  }
+
+  .rating__stars {
+    gap: 2px;
+
+    label {
+      font-size: 40px;
+    }
+  }
+}

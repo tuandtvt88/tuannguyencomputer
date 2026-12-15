@@ -1,0 +1,49 @@
+.evaluate {
+    width: 100%;
+    padding: 30px 20px;
+    background-color: var(--bg);
+    text-align: center;
+
+    .danhgia {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        color: var(--primary);
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 16px;
+    }
+
+    .star-rating {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        font-size: 0;
+
+        input {
+            display: none;
+        }
+
+        label {
+            display: inline-block;
+            font-size: 42px;
+            cursor: pointer;
+        }
+
+        label:before {
+            content: "\2605";
+            color: #d8dee5;
+        }
+
+        input:checked ~ label:before {
+            color: #f7c202;
+        }
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .evaluate .star-rating label {
+        font-size: 34px;
+    }
+}
