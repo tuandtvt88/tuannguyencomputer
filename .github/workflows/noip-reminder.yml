@@ -8,7 +8,7 @@ on:
 env:
   LAST_RENEWED: "2026-12-15"
   RENEW_DAYS: "30"
-  REMIND_BEFORE: "30"
+  REMIND_BEFORE: "7"
 
 jobs:
   notify:
